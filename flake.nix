@@ -18,6 +18,10 @@
       system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
+        unfreePkgs = import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
       in
       {
         formatter = pkgs.nixfmt;
@@ -27,6 +31,11 @@
             just
             fd
           ];
+        };
+      }
+      // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+        packages = {
+          inherit (unfreePkgs) rimsort starsector;
         };
       }
     );
