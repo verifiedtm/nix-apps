@@ -39,7 +39,8 @@
       }
       // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
         packages = {
-          inherit (unfreePkgs) rimsort starsector;
+          inherit (pkgs) losslesscut orca-slicer;
+          inherit (unfreePkgs) modrinth-app rimsort starsector;
         };
       }
     );
