@@ -26,6 +26,7 @@
           inherit system;
           config.allowUnfree = true;
         };
+        starsector = import ./pkg/starsector.nix { pkgs = unfreePkgs; };
       in
       {
         formatter = pkgs.nixfmt;
@@ -38,11 +39,10 @@
         };
       }
       // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
-        apps.starsector = import ./app/starsector.nix { pkgs = unfreePkgs; };
-
         packages = {
           inherit (pkgs) losslesscut orca-slicer;
-          inherit (unfreePkgs) modrinth-app starsector;
+          inherit (unfreePkgs) modrinth-app;
+          inherit starsector;
           rimsort = import ./pkg/rimsort.nix { pkgs = unfreePkgs; };
         };
 
@@ -71,6 +71,7 @@
           };
           starsector = {
             name = "Starsector";
+            exec = "${starsector}/bin/starsector";
             icon = "${./icons/starsector.png}";
             categories = [ "Game" ];
           };
