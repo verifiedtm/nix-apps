@@ -71,6 +71,7 @@
           };
           starsector = {
             name = "Starsector";
+            icon = "${./icons/starsector.png}";
             categories = [ "Game" ];
           };
         };
