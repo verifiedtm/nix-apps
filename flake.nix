@@ -38,6 +38,7 @@
         };
       }
       // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+        apps.starsector = import ./app/starsector.nix { pkgs = unfreePkgs; };
         packages = {
           inherit (pkgs) losslesscut orca-slicer;
           inherit (unfreePkgs) modrinth-app starsector;
