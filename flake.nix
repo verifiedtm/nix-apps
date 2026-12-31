@@ -44,6 +44,34 @@
           inherit (unfreePkgs) modrinth-app starsector;
           rimsort = import ./pkg/rimsort.nix { pkgs = unfreePkgs; };
         };
+        desktopEntries = {
+          losslesscut = {
+            name = "LosslessCut";
+            categories = [
+              "AudioVideo"
+              "Video"
+            ];
+          };
+          modrinth-app = {
+            name = "Modrinth App";
+            categories = [ "Game" ];
+          };
+          orca-slicer = {
+            name = "OrcaSlicer";
+            categories = [
+              "Graphics"
+              "3DGraphics"
+            ];
+          };
+          rimsort = {
+            name = "RimSort";
+            categories = [ "Game" ];
+          };
+          starsector = {
+            name = "Starsector";
+            categories = [ "Game" ];
+          };
+        };
       }
     );
 }
