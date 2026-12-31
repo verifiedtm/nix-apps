@@ -26,6 +26,73 @@
           inherit system;
           config.allowUnfree = true;
         };
+        applications = [
+          {
+            pkgs = [ { inherit (pkgs) losslesscut; } ];
+            desktopEntries = [
+              {
+                losslesscut = {
+                  name = "LosslessCut";
+                  categories = [
+                    "AudioVideo"
+                    "Video"
+                  ];
+                };
+              }
+            ];
+          }
+          {
+            pkgs = [ { inherit (unfreePkgs) modrinth-app; } ];
+            desktopEntries = [
+              {
+                modrinth-app = {
+                  name = "Modrinth App";
+                  categories = [ "Game" ];
+                };
+              }
+            ];
+          }
+          {
+            pkgs = [ { inherit (pkgs) orca-slicer; } ];
+            desktopEntries = [
+              {
+                orca-slicer = {
+                  name = "OrcaSlicer";
+                  categories = [
+                    "Graphics"
+                    "3DGraphics"
+                  ];
+                };
+              }
+            ];
+          }
+          {
+            pkgs = [ { rimsort = import ./pkg/rimsort.nix { pkgs = unfreePkgs; }; } ];
+            desktopEntries = [
+              {
+                rimsort = {
+                  name = "RimSort";
+                  categories = [ "Game" ];
+                };
+              }
+            ];
+          }
+          {
+            apps = [ { starsector = import ./app/starsector.nix { pkgs = unfreePkgs; }; } ];
+            pkgs = [ { inherit (unfreePkgs) starsector; } ];
+            desktopEntries = [
+              {
+                starsector = {
+                  name = "Starsector";
+                  categories = [ "Game" ];
+                };
+              }
+            ];
+          }
+        ];
+        applicationOutputs = nixpkgs.lib.zipAttrsWith (
+          _: entries: nixpkgs.lib.mergeAttrsList (builtins.concatLists entries)
+        ) applications;
       in
       {
         formatter = pkgs.nixfmt;
@@ -38,40 +105,9 @@
         };
       }
       // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
-        apps.starsector = import ./app/starsector.nix { pkgs = unfreePkgs; };
-        packages = {
-          inherit (pkgs) losslesscut orca-slicer;
-          inherit (unfreePkgs) modrinth-app starsector;
-          rimsort = import ./pkg/rimsort.nix { pkgs = unfreePkgs; };
-        };
-        desktopEntries = {
-          losslesscut = {
-            name = "LosslessCut";
-            categories = [
-              "AudioVideo"
-              "Video"
-            ];
-          };
-          modrinth-app = {
-            name = "Modrinth App";
-            categories = [ "Game" ];
-          };
-          orca-slicer = {
-            name = "OrcaSlicer";
-            categories = [
-              "Graphics"
-              "3DGraphics"
-            ];
-          };
-          rimsort = {
-            name = "RimSort";
-            categories = [ "Game" ];
-          };
-          starsector = {
-            name = "Starsector";
-            categories = [ "Game" ];
-          };
-        };
+        apps = applicationOutputs.apps or { };
+        packages = applicationOutputs.pkgs or { };
+        desktopEntries = applicationOutputs.desktopEntries or { };
       }
     );
 }
