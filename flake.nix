@@ -3,11 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    flake-utils = {
-      url = "github:numtide/flake-utils";
-      inputs.systems.follows = "systems";
-    };
-    systems.url = "github:nix-systems/default";
+    flake-utils.url = "github:numtide/flake-utils";
   };
 
   outputs =
@@ -21,11 +17,11 @@
     flake-utils.lib.eachSystem systems (
       system:
       let
-        pkgs = nixpkgs.legacyPackages.${system};
-        unfreePkgs = import nixpkgs {
+        pkgs = import nixpkgs {
           inherit system;
           config.allowUnfree = true;
         };
+        packages = import ./default.nix { inherit pkgs; };
       in
       {
         formatter = pkgs.nixfmt;
@@ -37,13 +33,8 @@
           ];
         };
       }
-      // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
-        packages = {
-          inherit (pkgs) losslesscut orca-slicer;
-          inherit (unfreePkgs) modrinth-app;
-          rimsort = import ./pkg/rimsort.nix { pkgs = unfreePkgs; };
-          starsector = import ./pkg/starsector.nix { pkgs = unfreePkgs; };
-        };
+      // nixpkgs.lib.optionalAttrs (packages != { }) {
+        inherit packages;
       }
     );
 }
