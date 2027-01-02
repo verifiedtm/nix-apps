@@ -27,6 +27,11 @@
         formatter = pkgs.nixfmt;
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
+            bash
+            coreutils
+            curl
+            gnused
+            jq
             nixfmt
             just
             fd
