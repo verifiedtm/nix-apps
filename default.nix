@@ -3,11 +3,15 @@ let
   forge = pkgs.forge-mtg.overrideAttrs (oldAttrs: {
     meta = oldAttrs.meta // { mainProgram = "forge"; };
   });
+  forge-snapshot = import ./pkg/forge-snapshot.nix { inherit pkgs; };
 in
 {
-  inherit forge;
+  inherit forge forge-snapshot;
   forge-adventure = forge.overrideAttrs {
     meta = forge.meta // { mainProgram = "forge-adventure"; };
+  };
+  forge-adventure-snapshot = forge-snapshot.overrideAttrs {
+    meta = forge-snapshot.meta // { mainProgram = "forge-adventure"; };
   };
 }
 // pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-linux") {
