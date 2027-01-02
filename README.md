@@ -1,6 +1,6 @@
 # nix-apps
 
-Personal selection of applications for `x86_64-linux`.
+Personal selection of applications.
 
 ```sh
 nix run github:verifiedtm/nix-apps#starsector
