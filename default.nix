@@ -6,6 +6,7 @@ let
   forge-snapshot = import ./pkg/forge-snapshot.nix { inherit pkgs; };
 in
 {
+  inherit (pkgs) openmw;
   inherit forge forge-snapshot;
   forge-adventure = forge.overrideAttrs {
     meta = forge.meta // { mainProgram = "forge-adventure"; };
@@ -15,7 +16,7 @@ in
   };
 }
 // pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-linux") {
-  inherit (pkgs) losslesscut modrinth-app orca-slicer;
+  inherit (pkgs) losslesscut modrinth-app orca-slicer vintagestory;
   rimsort = import ./pkg/rimsort.nix { inherit pkgs; };
   starsector = import ./pkg/starsector.nix { inherit pkgs; };
 }
