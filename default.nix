@@ -3,7 +3,7 @@ let
   forge = pkgs.forge-mtg.overrideAttrs (oldAttrs: {
     meta = oldAttrs.meta // { mainProgram = "forge"; };
   });
-  forge-snapshot = import ./pkg/forge-snapshot.nix { inherit pkgs; };
+  forge-snapshot = import ./pkg/forge-snapshot { inherit pkgs; };
 in
 {
   inherit (pkgs) openmw;

@@ -1,12 +1,19 @@
+let
+  snapshot = builtins.fromJSON (builtins.readFile ./snapshot.json);
+in
 {
   pkgs,
-  version ? "2.0.17-SNAPSHOT-01.01",
-  hash ? "sha256-U1BIBK4NgCzvBVfnsU4HfgjbhSlyx767dqGlqjv0l4I=",
+  version ? snapshot.version,
+  hash ? snapshot.hash,
 }:
 pkgs.forge-mtg.overrideAttrs (oldAttrs: {
   inherit version;
   src = pkgs.fetchurl {
-    url = "https://github.com/Card-Forge/forge/releases/download/daily-snapshots/forge-installer-${version}.tar.bz2";
+    url =
+      if version == snapshot.version then
+        snapshot.url
+      else
+        "https://github.com/Card-Forge/forge/releases/download/daily-snapshots/forge-installer-${version}.tar.bz2";
     inherit hash;
   };
 
@@ -24,5 +31,7 @@ pkgs.forge-mtg.overrideAttrs (oldAttrs: {
     runHook postInstall
   '';
 
-  meta = oldAttrs.meta // { mainProgram = "forge"; };
+  meta = oldAttrs.meta // {
+    mainProgram = "forge";
+  };
 })

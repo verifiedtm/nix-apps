@@ -1,0 +1,89 @@
+name: Update Forge snapshot
+
+on:
+  schedule:
+    # Allow time for upstream's daily build and upload.
+    - cron: '23 21 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: update-forge
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    outputs:
+      base: ${{ steps.checkout.outputs.commit }}
+      changed: ${{ steps.update.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v6
+        id: checkout
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+      - name: Update pin
+        id: update
+        run: |
+          ./pkg/forge-snapshot/update-snapshot.sh
+          if ! git diff --quiet -- pkg/forge-snapshot/snapshot.json; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build Forge snapshots
+        if: steps.update.outputs.changed == 'true'
+        run: nix build --no-link --print-build-logs .#forge-snapshot .#forge-adventure-snapshot
+      - uses: actions/upload-artifact@v4
+        if: steps.update.outputs.changed == 'true'
+        with:
+          name: forge-snapshot
+          path: pkg/forge-snapshot/snapshot.json
+          if-no-files-found: error
+          overwrite: true
+
+  macos:
+    needs: linux
+    if: needs.linux.outputs.changed == 'true'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.linux.outputs.base }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: forge-snapshot
+          path: pkg/forge-snapshot
+      - uses: cachix/install-nix-action@v31
+      - name: Build Forge snapshots
+        run: nix build --no-link --print-build-logs .#forge-snapshot .#forge-adventure-snapshot
+
+  publish:
+    needs: [linux, macos]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.linux.outputs.base }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: forge-snapshot
+          path: pkg/forge-snapshot
+      - name: Commit and push validated pin
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git add -- pkg/forge-snapshot/snapshot.json
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update Forge snapshot'
+          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
